@@ -1,0 +1,6 @@
+{
+  "name": "Aurora Browser",
+  "description": "Fast, private web browser with an ambient glassmorphic New Tab, Chrome-style menu, HTML View Source code viewer, and encrypted password save popup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

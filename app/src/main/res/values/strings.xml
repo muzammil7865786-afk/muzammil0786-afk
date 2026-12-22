@@ -1,0 +1,115 @@
+<resources>
+    <string name="app_name">Aurora Browser</string>
+
+    <!-- New Tab & Home -->
+    <string name="status_fast_secure">Fast &amp; Secure</string>
+    <string name="status_offline_mode">Offline Mode</string>
+    <string name="status_incognito">Incognito Mode</string>
+    <string name="greeting_morning">Good Morning</string>
+    <string name="greeting_afternoon">Good Afternoon</string>
+    <string name="greeting_evening">Good Evening</string>
+    <string name="greeting_night">Good Night</string>
+    <string name="search_placeholder">Search the web or type a URL…</string>
+    <string name="search_action">Search</string>
+    <string name="add_new_shortcut">Add New</string>
+    <string name="new_tab_footer">Aurora Browser • Clean &amp; Private New Tab</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="theme_mode_label">Theme Mode</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="accent_color_label">Accent Color</string>
+
+    <!-- Shortcut Dialog -->
+    <string name="add_shortcut_title">Add Shortcut</string>
+    <string name="shortcut_name_label">Name</string>
+    <string name="shortcut_name_hint">e.g. GitHub</string>
+    <string name="shortcut_url_label">URL</string>
+    <string name="shortcut_url_hint">e.g. github.com</string>
+    <string name="shortcut_error_empty">Please enter both name and URL.</string>
+    <string name="shortcut_error_invalid">Please enter a valid web address.</string>
+    <string name="shortcut_added">Shortcut added!</string>
+    <string name="shortcut_removed">Shortcut removed</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_clear_all">Clear All</string>
+
+    <!-- Chrome Menu -->
+    <string name="menu_more_options">More options</string>
+    <string name="menu_new_tab">New tab</string>
+    <string name="menu_new_incognito">New Incognito tab</string>
+    <string name="menu_history">History</string>
+    <string name="menu_bookmarks">Bookmarks</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="menu_passwords">Saved Passwords</string>
+    <string name="menu_view_source">View Source</string>
+    <string name="menu_find_in_page">Find in page</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_desktop_site">Desktop site</string>
+    <string name="menu_settings">Settings</string>
+
+    <!-- View Source -->
+    <string name="view_source_title">Page Source</string>
+    <string name="view_source_copy_all">Copy All</string>
+    <string name="view_source_download">Download .html</string>
+    <string name="view_source_copied">Full source code copied!</string>
+    <string name="view_source_wrap">Wrap</string>
+    <string name="view_source_bundle">Full + BG</string>
+    <string name="view_source_dom">Rendered DOM</string>
+    <string name="view_source_raw">Raw HTML</string>
+    <string name="view_source_assets">Links &amp; Assets</string>
+    <string name="view_source_search_hint">Find in source code…</string>
+    <string name="view_source_loading">Extracting page source…</string>
+    <string name="view_source_empty">Open a webpage first to inspect its source code.</string>
+
+    <!-- Incognito -->
+    <string name="incognito_title">You’ve gone Incognito</string>
+    <string name="incognito_history_title">Incognito History</string>
+    <string name="incognito_history_banner">Temporary session history — automatically erased when Incognito tabs or the app are closed.</string>
+    <string name="incognito_close_all">Close all Incognito tabs</string>
+    <string name="chrome_search_hint">Search or type URL</string>
+    <string name="discover_heading">Discover</string>
+
+    <!-- Password Save Popup -->
+    <string name="pw_save_title">Save password?</string>
+    <string name="pw_update_title">Update password?</string>
+    <string name="pw_save_button">Save</string>
+    <string name="pw_update_button">Update</string>
+    <string name="pw_never_button">Never</string>
+    <string name="pw_not_now_button">Not now</string>
+    <string name="pw_username_label">Username</string>
+    <string name="pw_password_label">Password</string>
+    <string name="pw_saved_toast">Password saved securely</string>
+    <string name="pw_autofill_chip">Fill saved login</string>
+    <string name="pw_manager_title">Password Manager</string>
+    <string name="pw_manager_empty">No saved passwords yet.\nSign in on any website and tap Save in the popup banner.</string>
+    <string name="pw_offer_save">Offer to save passwords</string>
+    <string name="pw_auto_fill">Show autofill suggestions</string>
+    <string name="pw_copied_username">Username copied</string>
+    <string name="pw_copied_password">Password copied</string>
+
+    <!-- Navigation & Content Descriptions -->
+    <string name="cd_back">Back</string>
+    <string name="cd_forward">Forward</string>
+    <string name="cd_reload">Reload</string>
+    <string name="cd_stop">Stop loading</string>
+    <string name="cd_home">Home</string>
+    <string name="cd_bookmark">Bookmark</string>
+    <string name="cd_download">Download</string>
+    <string name="cd_tabs">Tabs</string>
+    <string name="cd_theme_toggle">Toggle dark or light mode</string>
+    <string name="cd_appearance">Customize appearance</string>
+    <string name="cd_remove_shortcut">Remove shortcut</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="cd_copy">Copy</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_security_secure">Secure connection</string>
+    <string name="cd_security_insecure">Not secure connection</string>
+
+    <!-- WebView Crash Recovery -->
+    <string name="renderer_crash_title">This page stopped responding</string>
+    <string name="renderer_crash_message">The browser engine restarted to protect your app. Tap Reload to try again.</string>
+    <string name="renderer_crash_reload">Reload</string>
+</resources>

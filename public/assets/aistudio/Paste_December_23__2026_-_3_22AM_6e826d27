@@ -1,0 +1,767 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New Tab • Aurora Browser</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.7);
+      --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      --glass-bg: rgba(17, 24, 39, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background 0.4s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Animated Ambient Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 50%, #f5f3ff 100%);
+      transition: background 0.4s ease;
+    }
+
+    html.dark .ambient-bg {
+      background: radial-gradient(circle at 20% 20%, #0f172a 0%, #090d16 55%, #05070c 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.45;
+      transition: background-color 0.5s ease;
+      animation: float 16s ease-in-out infinite alternate;
+    }
+
+    html.dark .orb {
+      opacity: 0.3;
+    }
+
+    .orb-1 {
+      width: 45vw;
+      height: 45vw;
+      max-width: 520px;
+      max-height: 520px;
+      top: -12%;
+      left: -8%;
+      background: var(--accent);
+    }
+
+    .orb-2 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 460px;
+      max-height: 460px;
+      bottom: -15%;
+      right: -10%;
+      background: #8b5cf6;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 320px;
+      max-height: 320px;
+      top: 40%;
+      left: 55%;
+      background: #06b6d4;
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 24px) scale(1.08); }
+    }
+
+    /* Glassmorphism Utility */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-input:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow), var(--glass-shadow);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .accent-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    /* Smooth Shortcut Tile Hover */
+    .shortcut-tile {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .shortcut-tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .shortcut-tile .delete-btn {
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .shortcut-tile:hover .delete-btn,
+    .shortcut-tile:focus-within .delete-btn {
+      opacity: 1;
+    }
+
+    /* Always show subtle delete trigger on touch devices */
+    @media (hover: none) {
+      .shortcut-tile .delete-btn {
+        opacity: 0.75;
+      }
+    }
+
+    /* Hide scrollbar cleanly */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-500/30">
+
+  <!-- Ambient Mesh Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1" id="orbPrimary"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-10 py-5 max-w-5xl mx-auto">
+
+    <!-- Top Navigation Bar -->
+    <header class="flex items-center justify-between gap-3 w-full">
+      <!-- Connection & Browser Status Badge -->
+      <div id="statusBadge" class="glass rounded-full px-3.5 py-1.5 flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 select-none">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+        <span id="statusText">Fast & Secure</span>
+      </div>
+
+      <!-- Right Actions: Theme Quick Toggle & Settings -->
+      <div class="flex items-center gap-2">
+        <button
+          id="quickThemeBtn"
+          type="button"
+          title="Toggle Dark / Light Mode"
+          class="glass w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition"
+          aria-label="Toggle Dark or Light Mode">
+          <i id="quickThemeIcon" class="fa-solid fa-sun text-sm"></i>
+        </button>
+
+        <div class="relative">
+          <button
+            id="settingsBtn"
+            type="button"
+            title="Customize Home Page"
+            class="glass w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition"
+            aria-label="Open Settings">
+            <i class="fa-solid fa-sliders text-sm"></i>
+          </button>
+
+          <!-- Glassmorphic Settings Popover -->
+          <div
+            id="settingsMenu"
+            class="glass hidden absolute right-0 mt-3 w-64 rounded-2xl p-4 z-50 text-sm origin-top-right transition-all">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-300/40 dark:border-white/10">
+              <span class="font-semibold">Appearance</span>
+              <button id="closeSettingsBtn" type="button" class="text-slate-500 hover:text-slate-800 dark:hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <!-- Theme Mode Toggle -->
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-slate-600 dark:text-slate-300">Theme Mode</span>
+              <div class="flex rounded-full p-1 bg-slate-200/70 dark:bg-slate-800/80 border border-white/20">
+                <button id="lightModeBtn" type="button" class="px-3 py-1 rounded-full text-xs font-medium transition">Light</button>
+                <button id="darkModeBtn" type="button" class="px-3 py-1 rounded-full text-xs font-medium transition">Dark</button>
+              </div>
+            </div>
+
+            <!-- Accent Color Picker -->
+            <div>
+              <span class="block text-slate-600 dark:text-slate-300 mb-2">Accent Color</span>
+              <div class="flex items-center justify-between gap-2" id="accentPalette">
+                <button type="button" data-color="#3b82f6" data-glow="rgba(59,130,246,0.35)" class="w-7 h-7 rounded-full bg-blue-500 ring-2 ring-offset-2 ring-transparent hover:scale-110 transition" title="Blue"></button>
+                <button type="button" data-color="#10b981" data-glow="rgba(16,185,129,0.35)" class="w-7 h-7 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-transparent hover:scale-110 transition" title="Emerald"></button>
+                <button type="button" data-color="#8b5cf6" data-glow="rgba(139,92,246,0.35)" class="w-7 h-7 rounded-full bg-violet-500 ring-2 ring-offset-2 ring-transparent hover:scale-110 transition" title="Violet"></button>
+                <button type="button" data-color="#f43f5e" data-glow="rgba(244,63,94,0.35)" class="w-7 h-7 rounded-full bg-rose-500 ring-2 ring-offset-2 ring-transparent hover:scale-110 transition" title="Rose"></button>
+                <button type="button" data-color="#f59e0b" data-glow="rgba(245,158,11,0.35)" class="w-7 h-7 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-transparent hover:scale-110 transition" title="Amber"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Hero: Clock, Search Bar & Shortcuts -->
+    <main class="flex flex-col items-center justify-center my-auto py-8 w-full">
+
+      <!-- Live Clock & Date -->
+      <section class="text-center mb-8 select-none">
+        <div id="greeting" class="text-xs sm:text-sm uppercase tracking-[0.2em] font-medium text-slate-500 dark:text-slate-400 mb-2">
+          Welcome Back
+        </div>
+        <h1 id="clock" class="text-5xl sm:text-7xl font-bold tracking-tight tabular-nums leading-none">
+          00:00
+        </h1>
+        <p id="dateDisplay" class="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium">
+          Loading date...
+        </p>
+      </section>
+
+      <!-- Multi-Engine Glass Search Bar -->
+      <section class="w-full max-w-2xl mb-10">
+        <form id="searchForm" class="glass glass-input rounded-full p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 transition-all">
+          <!-- Search Engine Selector -->
+          <div class="relative flex items-center shrink-0">
+            <select
+              id="engineSelect"
+              aria-label="Select Search Engine"
+              class="appearance-none bg-slate-200/70 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-medium pl-3 pr-7 py-2.5 rounded-full cursor-pointer focus:outline-none border border-transparent hover:border-slate-400/40 transition">
+              <option value="google">Google</option>
+              <option value="youtube">YouTube</option>
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="bing">Bing</option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-[10px] absolute right-2.5 pointer-events-none text-slate-500"></i>
+          </div>
+
+          <!-- Search Input -->
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search the web or type a URL..."
+            class="w-full bg-transparent px-2 sm:px-3 py-2 text-sm sm:text-base text-slate-800 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none" />
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="accent-bg text-white w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0 shadow-lg hover:brightness-110 active:scale-95 transition"
+            aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- Quick Access Shortcuts Grid -->
+      <section class="w-full max-w-2xl">
+        <div id="shortcutsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3 sm:gap-4 justify-items-center">
+          <!-- Shortcut tiles injected dynamically by JavaScript -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pt-4 select-none">
+      Aurora Browser • Clean & Private New Tab
+    </footer>
+  </div>
+
+  <!-- Add Shortcut Modal -->
+  <div id="shortcutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-white/20">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Add Shortcut</h2>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="shortcutForm" class="space-y-4">
+        <div>
+          <label for="shortcutName" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Name</label>
+          <input
+            id="shortcutName"
+            type="text"
+            required
+            maxlength="20"
+            placeholder="e.g. GitHub"
+            class="w-full px-4 py-2.5 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-300/60 dark:border-white/15 text-sm accent-ring" />
+        </div>
+
+        <div>
+          <label for="shortcutUrl" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">URL</label>
+          <input
+            id="shortcutUrl"
+            type="text"
+            required
+            placeholder="e.g. github.com"
+            class="w-full px-4 py-2.5 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-300/60 dark:border-white/15 text-sm accent-ring" />
+        </div>
+
+        <p id="modalError" class="hidden text-xs text-rose-500 font-medium"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            id="cancelModalBtn"
+            type="button"
+            class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="accent-bg text-white px-5 py-2 rounded-full text-sm font-medium shadow-md hover:brightness-110 active:scale-95 transition">
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 glass px-4 py-2 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-all duration-300 z-50">
+    Saved!
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Default Quick-Access Shortcuts
+      const DEFAULT_SHORTCUTS = [
+        { name: 'Google', url: 'https://www.google.com', icon: 'fa-brands fa-google', color: '#4285F4' },
+        { name: 'YouTube', url: 'https://www.youtube.com', icon: 'fa-brands fa-youtube', color: '#FF0000' },
+        { name: 'WhatsApp', url: 'https://web.whatsapp.com', icon: 'fa-brands fa-whatsapp', color: '#25D366' },
+        { name: 'Facebook', url: 'https://www.facebook.com', icon: 'fa-brands fa-facebook-f', color: '#1877F2' },
+        { name: 'GitHub', url: 'https://github.com', icon: 'fa-brands fa-github', color: '#e2e8f0' },
+        { name: 'InfinityFree', url: 'https://www.infinityfree.com', icon: 'fa-solid fa-server', color: '#6366f1' },
+      ];
+
+      // Search Engine Templates
+      const SEARCH_ENGINES = {
+        google: 'https://www.google.com/search?q=',
+        youtube: 'https://www.youtube.com/results?search_query=',
+        duckduckgo: 'https://duckduckgo.com/?q=',
+        bing: 'https://www.bing.com/search?q=',
+      };
+
+      // Storage Keys
+      const STORAGE_KEYS = {
+        shortcuts: 'aurora_shortcuts_v1',
+        theme: 'aurora_theme_v1',
+        accent: 'aurora_accent_v1',
+        engine: 'aurora_engine_v1',
+      };
+
+      // DOM Elements
+      const htmlEl = document.documentElement;
+      const clockEl = document.getElementById('clock');
+      const dateEl = document.getElementById('dateDisplay');
+      const greetingEl = document.getElementById('greeting');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      const searchForm = document.getElementById('searchForm');
+      const searchInput = document.getElementById('searchInput');
+      const engineSelect = document.getElementById('engineSelect');
+
+      const shortcutsGrid = document.getElementById('shortcutsGrid');
+      const shortcutModal = document.getElementById('shortcutModal');
+      const shortcutForm = document.getElementById('shortcutForm');
+      const shortcutNameInput = document.getElementById('shortcutName');
+      const shortcutUrlInput = document.getElementById('shortcutUrl');
+      const modalError = document.getElementById('modalError');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+      const quickThemeBtn = document.getElementById('quickThemeBtn');
+      const quickThemeIcon = document.getElementById('quickThemeIcon');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsMenu = document.getElementById('settingsMenu');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const lightModeBtn = document.getElementById('lightModeBtn');
+      const darkModeBtn = document.getElementById('darkModeBtn');
+      const accentButtons = document.querySelectorAll('#accentPalette button');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      // Utility: Show Toast Message
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+        }, 2000);
+      }
+
+      // 1. Live Clock, Greeting & Date
+      function updateClock() {
+        const now = new Date();
+        const hours24 = now.getHours();
+        const hours = String(hours24 % 12 || 12).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const period = hours24 >= 12 ? 'PM' : 'AM';
+
+        clockEl.innerHTML = `${hours}:${minutes}<span class="text-xl sm:text-3xl font-medium ml-1.5 opacity-60">${period}</span>`;
+
+        const options = { weekday: 'long', month: 'long', day: 'numeric' };
+        dateEl.textContent = now.toLocaleDateString('en-US', options);
+
+        if (hours24 < 12) greetingEl.textContent = 'Good Morning';
+        else if (hours24 < 17) greetingEl.textContent = 'Good Afternoon';
+        else if (hours24 < 21) greetingEl.textContent = 'Good Evening';
+        else greetingEl.textContent = 'Good Night';
+      }
+
+      // 2. Online / Offline Status Badge
+      function updateConnectionStatus() {
+        if (navigator.onLine) {
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]';
+          statusText.textContent = 'Fast & Secure';
+        } else {
+          statusDot.className = 'w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]';
+          statusText.textContent = 'Offline Mode';
+        }
+      }
+
+      // 3. Theme & Accent Management
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          htmlEl.classList.add('dark');
+          quickThemeIcon.className = 'fa-solid fa-sun text-sm';
+          darkModeBtn.classList.add('accent-bg', 'text-white');
+          lightModeBtn.classList.remove('accent-bg', 'text-white');
+        } else {
+          htmlEl.classList.remove('dark');
+          quickThemeIcon.className = 'fa-solid fa-moon text-sm';
+          lightModeBtn.classList.add('accent-bg', 'text-white');
+          darkModeBtn.classList.remove('accent-bg', 'text-white');
+        }
+        try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch (e) {}
+      }
+
+      function applyAccent(color, glow) {
+        document.documentElement.style.setProperty('--accent', color);
+        document.documentElement.style.setProperty('--accent-glow', glow);
+        accentButtons.forEach((btn) => {
+          if (btn.dataset.color === color) {
+            btn.classList.add('ring-white', 'scale-110');
+            btn.classList.remove('ring-transparent');
+          } else {
+            btn.classList.remove('ring-white', 'scale-110');
+            btn.classList.add('ring-transparent');
+          }
+        });
+        try {
+          localStorage.setItem(STORAGE_KEYS.accent, JSON.stringify({ color, glow }));
+        } catch (e) {}
+      }
+
+      // 4. Search Bar Submission
+      function isValidUrl(string) {
+        const pattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/\S*)?$/i;
+        return pattern.test(string.trim());
+      }
+
+      searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        if (!query) return;
+
+        if (isValidUrl(query)) {
+          const target = /^https?:\/\//i.test(query) ? query : `https://${query}`;
+          window.open(target, '_self');
+        } else {
+          const engine = engineSelect.value;
+          const baseUrl = SEARCH_ENGINES[engine] || SEARCH_ENGINES.google;
+          window.open(baseUrl + encodeURIComponent(query), '_self');
+        }
+      });
+
+      engineSelect.addEventListener('change', function () {
+        try { localStorage.setItem(STORAGE_KEYS.engine, engineSelect.value); } catch (e) {}
+      });
+
+      // 5. Shortcuts Persistence & Rendering
+      function loadShortcuts() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.shortcuts);
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return DEFAULT_SHORTCUTS;
+      }
+
+      function saveShortcuts(list) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.shortcuts, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function getFaviconUrl(url) {
+        try {
+          const host = new URL(url).hostname;
+          return `https://www.google.com/s2/favicons?domain=${host}&sz=64`;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function renderShortcuts() {
+        const shortcuts = loadShortcuts();
+        shortcutsGrid.innerHTML = '';
+
+        shortcuts.forEach((item, index) => {
+          const tile = document.createElement('div');
+          tile.className = 'relative group flex flex-col items-center w-full';
+
+          const link = document.createElement('a');
+          link.href = item.url;
+          link.className = 'shortcut-tile glass w-full max-w-[92px] aspect-square rounded-2xl flex flex-col items-center justify-center gap-2 p-2 cursor-pointer text-center';
+
+          // Icon container
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'w-10 h-10 rounded-xl flex items-center justify-center bg-white/70 dark:bg-slate-800/80 shadow-sm overflow-hidden';
+
+          if (item.icon) {
+            const iconEl = document.createElement('i');
+            iconEl.className = `${item.icon} text-lg`;
+            iconEl.style.color = item.color === '#e2e8f0' && !htmlEl.classList.contains('dark') ? '#1e293b' : item.color;
+            iconWrap.appendChild(iconEl);
+          } else {
+            const img = document.createElement('img');
+            img.src = getFaviconUrl(item.url);
+            img.alt = item.name;
+            img.className = 'w-6 h-6 object-contain rounded';
+            img.onerror = function () {
+              iconWrap.innerHTML = `<span class="font-bold text-sm accent-text">${item.name.charAt(0).toUpperCase()}</span>`;
+            };
+            iconWrap.appendChild(img);
+          }
+
+          const label = document.createElement('span');
+          label.className = 'text-[11px] font-medium text-slate-700 dark:text-slate-200 truncate w-full px-1';
+          label.textContent = item.name;
+
+          link.appendChild(iconWrap);
+          link.appendChild(label);
+
+          // Remove button
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.title = 'Remove shortcut';
+          deleteBtn.setAttribute('aria-label', `Remove ${item.name}`);
+          deleteBtn.className = 'delete-btn absolute -top-1.5 right-0 sm:right-1 w-6 h-6 rounded-full bg-slate-800 text-white dark:bg-white dark:text-slate-900 shadow-md flex items-center justify-center text-[10px] hover:bg-rose-500 hover:text-white transition';
+          deleteBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          deleteBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const updated = loadShortcuts().filter((_, i) => i !== index);
+            saveShortcuts(updated);
+            renderShortcuts();
+            showToast('Shortcut removed');
+          });
+
+          tile.appendChild(link);
+          tile.appendChild(deleteBtn);
+          shortcutsGrid.appendChild(tile);
+        });
+
+        // "Add Shortcut" Tile
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'shortcut-tile glass w-full max-w-[92px] aspect-square rounded-2xl flex flex-col items-center justify-center gap-2 p-2 cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        addBtn.innerHTML = `
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-dashed border-slate-400/60 dark:border-white/25">
+            <i class="fa-solid fa-plus text-sm"></i>
+          </div>
+          <span class="text-[11px] font-medium">Add New</span>
+        `;
+        addBtn.addEventListener('click', openModal);
+        shortcutsGrid.appendChild(addBtn);
+      }
+
+      // 6. Modal Logic
+      function openModal() {
+        modalError.classList.add('hidden');
+        shortcutForm.reset();
+        shortcutModal.classList.remove('hidden');
+        setTimeout(() => shortcutNameInput.focus(), 50);
+      }
+
+      function closeModal() {
+        shortcutModal.classList.add('hidden');
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+      shortcutModal.addEventListener('click', (e) => {
+        if (e.target === shortcutModal) closeModal();
+      });
+
+      shortcutForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = shortcutNameInput.value.trim();
+        let url = shortcutUrlInput.value.trim();
+
+        if (!name || !url) {
+          modalError.textContent = 'Please enter both name and URL.';
+          modalError.classList.remove('hidden');
+          return;
+        }
+
+        if (!/^https?:\/\//i.test(url)) {
+          url = `https://${url}`;
+        }
+
+        try {
+          new URL(url);
+        } catch (err) {
+          modalError.textContent = 'Please enter a valid web address.';
+          modalError.classList.remove('hidden');
+          return;
+        }
+
+        const list = loadShortcuts();
+        list.push({ name, url });
+        saveShortcuts(list);
+        renderShortcuts();
+        closeModal();
+        showToast('Shortcut added!');
+      });
+
+      // 7. Settings Popover & Theme Listeners
+      settingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        settingsMenu.classList.toggle('hidden');
+      });
+
+      closeSettingsBtn.addEventListener('click', () => settingsMenu.classList.add('hidden'));
+
+      document.addEventListener('click', (e) => {
+        if (!settingsMenu.contains(e.target) && !settingsBtn.contains(e.target)) {
+          settingsMenu.classList.add('hidden');
+        }
+      });
+
+      quickThemeBtn.addEventListener('click', () => {
+        const isDark = htmlEl.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+        renderShortcuts();
+      });
+
+      lightModeBtn.addEventListener('click', () => {
+        applyTheme('light');
+        renderShortcuts();
+      });
+
+      darkModeBtn.addEventListener('click', () => {
+        applyTheme('dark');
+        renderShortcuts();
+      });
+
+      accentButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyAccent(btn.dataset.color, btn.dataset.glow);
+          showToast('Accent updated');
+        });
+      });
+
+      // 8. Initialize App
+      function init() {
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        updateConnectionStatus();
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'dark';
+          applyTheme(savedTheme);
+
+          const savedAccent = localStorage.getItem(STORAGE_KEYS.accent);
+          if (savedAccent) {
+            const { color, glow } = JSON.parse(savedAccent);
+            applyAccent(color, glow);
+          } else {
+            applyAccent('#3b82f6', 'rgba(59,130,246,0.35)');
+          }
+
+          const savedEngine = localStorage.getItem(STORAGE_KEYS.engine);
+          if (savedEngine && SEARCH_ENGINES[savedEngine]) {
+            engineSelect.value = savedEngine;
+          }
+        } catch (e) {
+          applyTheme('dark');
+          applyAccent('#3b82f6', 'rgba(59,130,246,0.35)');
+        }
+
+        renderShortcuts();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
+```
